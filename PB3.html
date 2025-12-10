@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petrobakr HSE Evaluation Analysis</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .logo-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            min-width: 200px;
+        }
+        
+        .logo {
+            max-height: 80px;
+            max-width: 200px;
+            object-fit: contain;
+        }
+        
+        .header-center {
+            flex: 2;
+            text-align: center;
+            min-width: 300px;
+        }
+        
+        header {
+            background: linear-gradient(to right, #1a3a5f, #2c5282);
+            color: white;
+            padding: 25px 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .section {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+        
+        .section:hover {
+            transform: translateY(-5px);
+        }
+        
+        h2 {
+            color: #1a3a5f;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        h2 i {
+            color: #2c5282;
+        }
+        
+        /* Video Section Styles */
+        .video-section {
+            background-color: #f8fafc;
+            border-left: 5px solid #2c5282;
+        }
+        
+        .video-player-container {
+            width: 100%;
+            max-width: 800px;
+            margin: 20px auto;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .video-player {
+            width: 100%;
+            height: 450px;
+            background-color: #000;
+        }
+        
+        .video-controls {
+            background-color: #1a3a5f;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: white;
+        }
+        
+        .video-controls button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        
+        .video-controls button:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .video-progress {
+            flex: 1;
+            height: 5px;
+            background-color: #4a5568;
+            border-radius: 3px;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .video-progress-filled {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background-color: #38a169;
+            width: 0%;
+            border-radius: 3px;
+        }
+        
+        .video-time {
+            font-size: 0.9rem;
+            color: #cbd5e0;
+        }
+        
+        .video-source-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+        
+        .video-source-btn {
+            background-color: #2c5282;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .video-source-btn:hover {
+            background-color: #1a3a5f;
+            transform: translateY(-2px);
+        }
+        
+        .video-source-btn.active {
+            background-color: #38a169;
+        }
+        
+        .video-notice {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #856404;
+        }
+        
+        .video-notice i {
+            margin-right: 10px;
+        }
+        
+        .quarter-highlight {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .quarter-card {
+            flex: 1;
+            min-width: 250px;
+            background-color: #f8fafc;
+            border-radius: 8px;
+            padding: 20px;
+            border-left: 5px solid #2c5282;
+            transition: all 0.3s ease;
+        }
+        
+        .quarter-card:hover {
+            background-color: #edf2f7;
+        }
+        
+        .quarter-card h3 {
+            color: #1a3a5f;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .quarter-card .score {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2c5282;
+        }
+        
+        .quarter-card ul {
+            padding-left: 20px;
+            margin-top: 10px;
+        }
+        
+        .quarter-card li {
+            margin-bottom: 8px;
+        }
+        
+        .chart-container {
+            height: 400px;
+            margin: 30px 0;
+            position: relative;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        th {
+            background-color: #1a3a5f;
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+        
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+        
+        tr:hover {
+            background-color: #edf2f7;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .rank1 {
+            background-color: #c6f6d5;
+            color: #22543d;
+        }
+        
+        .rank2 {
+            background-color: #bee3f8;
+            color: #1a365d;
+        }
+        
+        .penalty {
+            color: #e53e3e;
+            font-weight: bold;
+        }
+        
+        .improvement {
+            color: #38a169;
+            font-weight: bold;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: #e2e8f0;
+            border-radius: 5px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #38a169, #68d391);
+            border-radius: 5px;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #718096;
+            font-size: 0.9rem;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .action-plan-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .action-card {
+            background-color: #f0fff4;
+            border-radius: 8px;
+            padding: 20px;
+            border-left: 5px solid #38a169;
+        }
+        
+        .action-card h4 {
+            color: #22543d;
+            margin-bottom: 10px;
+        }
+        
+        .status-done {
+            color: #38a169;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 992px) {
+            .header-container {
+                flex-direction: column;
+            }
+            
+            .video-player {
+                height: 350px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .quarter-card {
+                min-width: 100%;
+            }
+            
+            .video-player {
+                height: 250px;
+            }
+            
+            .action-plan-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .video-controls {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .video-progress {
+                order: 3;
+                flex-basis: 100%;
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-container">
+            <!-- Left Logo -->
+            <div class="logo-container">
+                <!-- استبدل هذا الرابط برابط صورتك الفعلي -->
+                <img src="https://github.com/MohamedSalah1986/X/blob/main/Construction.png?raw=true" 
+                     alt="Company Logo" 
+                     class="logo">
+            </div>
+            
+            <!-- Center Header -->
+            <div class="header-center">
+                <header>
+                    <h1>Petrobakr HSE Evaluation Analysis</h1>
+                    <p class="subtitle">Quarterly Performance Review and Improvement Plan Progress (2024-2025)</p>
+                </header>
+            </div>
+            
+            <!-- Right Logo -->
+            <div class="logo-container">
+                <!-- استبدل هذا الرابط برابط صورتك الفعلي -->
+                <img src="https://github.com/MohamedSalah1986/X/blob/main/Petrobakr.jpg?raw=true" 
+                     alt="Partner Logo" 
+                     class="logo">
+            </div>
+        </div>
+        
+        <!-- Video Section -->
+        <section class="section video-section">
+            <h2><i class="fas fa-video"></i> HSE Training & Presentation Video</h2>
+            <p>Watch our comprehensive HSE training presentation directly in this page. The video covers detailed analysis of our performance improvement journey from Q1 2024 through Q3 2025.</p>
+            
+            <!-- Video Player Container -->
+            <div class="video-player-container">
+                <!-- Video Element -->
+                <video class="video-player" id="hseVideo" poster="https://images.unsplash.com/photo-1581094794329-c8112a89af12?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80">
+                    <!-- Multiple video sources for compatibility -->
+                    <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+                    <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.ogv" type="video/ogg">
+                    Your browser does not support the video tag.
+                </video>
+                
+                <!-- Custom Video Controls -->
+                <div class="video-controls">
+                    <button id="playPauseBtn">
+                        <i class="fas fa-play"></i>
+                    </button>
+                    
+                    <button id="muteBtn">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                    
+                    <div class="video-progress" id="videoProgress">
+                        <div class="video-progress-filled" id="videoProgressFilled"></div>
+                    </div>
+                    
+                    <div class="video-time">
+                        <span id="currentTime">0:00</span> / <span id="duration">0:00</span>
+                    </div>
+                    
+                    <button id="fullscreenBtn">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Video Source Selection -->
+            <div class="video-source-options">
+                <p style="width:100%; text-align:center; margin-bottom:10px;"><strong>Choose Video Source:</strong></p>
+                <button class="video-source-btn active" data-src="https://res.cloudinary.com/ddi5yp7m3/video/upload/v1765383523/Untitled_video_-_Made_with_Clipchamp_1_1_1_fwgmgj.mp4">
+                    <i class="fas fa-play-circle"></i> Sample HSE Presentation
+                </button>
+                
+                <button class="video-source-btn" data-src="https://res.cloudinary.com/ddi5yp7m3/video/upload/v1765383523/Untitled_video_-_Made_with_Clipchamp_1_1_1_fwgmgj.mp4">
+                    <i class="fas fa-chart-line"></i> Performance Analysis
+                </button>
+                
+                <!-- Add your Google Drive video link here -->
+                <button class="video-source-btn" data-src="https://res.cloudinary.com/ddi5yp7m3/video/upload/v1765383523/Untitled_video_-_Made_with_Clipchamp_1_1_1_fwgmgj.mp4">
+                    <i class="fab fa-google-drive"></i> Google Drive Video
+                </button>
+            </div>
+            
+            <!-- Important Notice -->
+            <div class="video-notice">
+                <i class="fas fa-exclamation-circle"></i>
+                <strong>Important:</strong> To use your own video from Google Drive, follow these steps:
+                <ol style="margin-top: 10px; padding-left: 20px;">
+                    <li>Right-click on your video in Google Drive</li>
+                    <li>Select "Get shareable link"</li>
+                    <li>Change sharing settings to "Anyone with the link"</li>
+                    <li>Copy the link and replace "YOUR_GOOGLE_DRIVE_VIDEO_LINK_HERE" in the code above</li>
+                </ol>
+            </div>
+            
+            <!-- Video Description -->
+            <div style="margin-top: 20px;">
+                <h3 style="color: #1a3a5f;">Video Content Summary:</h3>
+                <ul style="padding-left: 20px; margin-top: 10px;">
+                    <li><strong>Part 1:</strong> Introduction to HSE Evaluation Process</li>
+                    <li><strong>Part 2:</strong> Q1-Q4 2024 Performance Analysis</li>
+                    <li><strong>Part 3:</strong> Improvement Action Plan Implementation</li>
+                    <li><strong>Part 4:</strong> 2025 Performance Results & Rankings</li>
+                    <li><strong>Part 5:</strong> Future HSE Strategy and Goals</li>
+                </ul>
+            </div>
+        </section>
+        
+        <!-- باقي الأقسام تبقى كما هي -->
+        <section class="section">
+            <h2><i class="fas fa-chart-line"></i> Overall Performance Summary</h2>
+            <p>The following analysis presents the quarterly HSE evaluation results for the contractor, showing significant improvement throughout 2024 with continued strong performance into 2025.</p>
+            
+            <div class="chart-container">
+                <canvas id="performanceChart"></canvas>
+            </div>
+            
+            <div class="quarter-highlight">
+                <div class="quarter-card">
+                    <h3>Q1 2024 <span class="score">44.69%</span></h3>
+                    <p>Initial preparation phase:</p>
+                    <ul>
+                        <li>Team hiring and training</li>
+                        <li>Caravan installation</li>
+                        <li>PPE provision</li>
+                    </ul>
+                </div>
+                
+                <div class="quarter-card">
+                    <h3>Q2 2024 <span class="score">55.48%</span></h3>
+                    <p>Regulation fulfillment:</p>
+                    <ul>
+                        <li>SOCs registration</li>
+                        <li>Reporting implementation</li>
+                        <li>Stand down meetings</li>
+                    </ul>
+                </div>
+                
+                <div class="quarter-card">
+                    <h3>Q3 2024 <span class="score">61.88%</span></h3>
+                    <p>After penalty: <span class="penalty">-7.80%</span></p>
+                    <ul>
+                        <li>Increased management visits</li>
+                        <li>Emergency drill implementation</li>
+                        <li>SOCs increased (40 to 60 cards)</li>
+                    </ul>
+                </div>
+                
+                <div class="quarter-card">
+                    <h3>Q4 2024 <span class="score">67.34%</span></h3>
+                    <p>After penalty: <span class="penalty">-23.75%</span></p>
+                    <p class="improvement">Improvement action plan implemented</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- باقي الأقسام تبقى كما هي -->
+        <section class="section">
+            <h2><i class="fas fa-table"></i> Detailed Evaluation Results</h2>
+            <p>The table below shows the quarterly evaluation scores, penalties applied, and final results for 2024.</p>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Quarter</th>
+                        <th>Evaluation</th>
+                        <th>Penalties</th>
+                        <th>Points Deducted</th>
+                        <th>Deduction %</th>
+                        <th>Evaluation Result</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Q1 2024</strong></td>
+                        <td>44.69%</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>44.69%</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Q2 2024</strong></td>
+                        <td>55.48%</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>55.48%</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Q3 2024</strong></td>
+                        <td>69.68%</td>
+                        <td>1</td>
+                        <td>50</td>
+                        <td>7.80%</td>
+                        <td>61.88%</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Q4 2024</strong></td>
+                        <td>90.78%</td>
+                        <td>2</td>
+                        <td>150</td>
+                        <td>23.75%</td>
+                        <td>67.34%</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <p><strong>Note:</strong> Despite achieving a 90.78% evaluation score in Q4, significant penalties resulted in a final score of 67.34%.</p>
+        </section>
+        
+        <section class="section">
+            <h2><i class="fas fa-tasks"></i> Improvement Action Plan (Q4 2024)</h2>
+            <p>The improvement action plan was sent on 12-11-2024 with all planned activities achieved and in continuous progress.</p>
+            
+            <div class="action-plan-grid">
+                <div class="action-card">
+                    <h4>1. Update Alkan IMS</h4>
+                    <p><strong>Action:</strong> Update Alkan IMS to comply with all HSE standards and Petro Bakr requirements</p>
+                    <p><strong>Target:</strong> Continuous Process</p>
+                    <p><strong>Status:</strong> <span class="status-done">Done and submitted in Q4</span></p>
+                </div>
+                
+                <div class="action-card">
+                    <h4>2. Increase SOCs Reporting</h4>
+                    <p><strong>Action:</strong> Encourage employees for reporting by awarding good performance</p>
+                    <p><strong>Target:</strong> Continuous Process</p>
+                    <p><strong>Status:</strong> <span class="status-done">Done and employees submitted SOCs</span></p>
+                </div>
+                
+                <div class="action-card">
+                    <h4>3. Increase Top Management Visits</h4>
+                    <p><strong>Action:</strong> Conduct regular Top Management visits</p>
+                    <p><strong>Target:</strong> 20/11/2024</p>
+                    <p><strong>Status:</strong> <span class="status-done">Top management visit is conducted regularly</span></p>
+                </div>
+                
+                <div class="action-card">
+                    <h4>4. Conduct Regular Internal Audits</h4>
+                    <p><strong>Action:</strong> Conduct regular internal audit, review HSE performance, detect findings and take corrective actions</p>
+                    <p><strong>Target:</strong> 1/12/2024</p>
+                    <p><strong>Status:</strong> <span class="status-done">Internal audit is conducted regularly and corrective actions done according to action plan</span></p>
+                </div>
+            </div>
+        </section>
+        
+        <section class="section">
+            <h2><i class="fas fa-trophy"></i> 2025 Performance & Rankings</h2>
+            <p>We are pleased to share the latest results of our 2025 improvement plan aimed at enhancing HSE performance.</p>
+            
+            <div class="chart-container">
+                <canvas id="rankingChart"></canvas>
+            </div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Quarter</th>
+                        <th>Evaluation</th>
+                        <th>Penalties</th>
+                        <th>Points Deducted</th>
+                        <th>Deduction %</th>
+                        <th>Evaluation Result</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Q1 2025</strong></td>
+                        <td>98.88%</td>
+                        <td>N.A.</td>
+                        <td>N.A.</td>
+                        <td>N.A.</td>
+                        <td><span class="badge rank1">Rank 1</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Q2 2025</strong></td>
+                        <td>97.48%</td>
+                        <td>N.A.</td>
+                        <td>N.A.</td>
+                        <td>N.A.</td>
+                        <td><span class="badge rank2">Rank 2</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Q3 2025</strong></td>
+                        <td>98.49%</td>
+                        <td>N.A.</td>
+                        <td>N.A.</td>
+                        <td>N.A.</td>
+                        <td><span class="badge rank2">Rank 2</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Q4 2025</strong></td>
+                        <td colspan="5" style="text-align: center;">In progress</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 75%;"></div>
+            </div>
+            <p style="text-align: center;"><strong>2025 Progress:</strong> 3 out of 4 quarters completed with excellent performance</p>
+        </section>
+        
+        <footer>
+            <p>Petrobakr HSE Evaluation Analysis | Generated from Evaluation Data | Presentation created for performance review</p>
+            <p><i class="far fa-calendar-alt"></i> Last updated: December 2024</p>
+            <div style="margin-top: 15px;">
+                <p style="font-size: 0.8rem; color: #718096;">
+                    <i class="fas fa-video"></i> Video Player Features: Play/Pause, Volume Control, Progress Bar, Fullscreen Mode
+                </p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Video Player Functionality
+        const video = document.getElementById('hseVideo');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const muteBtn = document.getElementById('muteBtn');
+        const videoProgress = document.getElementById('videoProgress');
+        const videoProgressFilled = document.getElementById('videoProgressFilled');
+        const currentTimeEl = document.getElementById('currentTime');
+        const durationEl = document.getElementById('duration');
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        const videoSourceBtns = document.querySelectorAll('.video-source-btn');
+        const videoPlayerContainer = document.querySelector('.video-player-container');
+
+        // Format time (seconds to MM:SS)
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+
+        // Update video progress
+        video.addEventListener('timeupdate', () => {
+            const percent = (video.currentTime / video.duration) * 100;
+            videoProgressFilled.style.width = `${percent}%`;
+            currentTimeEl.textContent = formatTime(video.currentTime);
+        });
+
+        // Update duration when metadata is loaded
+        video.addEventListener('loadedmetadata', () => {
+            durationEl.textContent = formatTime(video.duration);
+        });
+
+        // Play/Pause functionality
+        playPauseBtn.addEventListener('click', () => {
+            if (video.paused) {
+                video.play();
+                playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+            } else {
+                video.pause();
+                playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+            }
+        });
+
+        // Mute/Unmute functionality
+        muteBtn.addEventListener('click', () => {
+            video.muted = !video.muted;
+            muteBtn.innerHTML = video.muted ? 
+                '<i class="fas fa-volume-mute"></i>' : 
+                '<i class="fas fa-volume-up"></i>';
+        });
+
+        // Progress bar click to seek
+        videoProgress.addEventListener('click', (e) => {
+            const rect = videoProgress.getBoundingClientRect();
+            const pos = (e.clientX - rect.left) / rect.width;
+            video.currentTime = pos * video.duration;
+        });
+
+        // Fullscreen functionality
+        fullscreenBtn.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                videoPlayerContainer.requestFullscreen().catch(err => {
+                    console.log(`Error attempting to enable fullscreen: ${err.message}`);
+                });
+                fullscreenBtn.innerHTML = '<i class="fas fa-compress"></i>';
+            } else {
+                document.exitFullscreen();
+                fullscreenBtn.innerHTML = '<i class="fas fa-expand"></i>';
+            }
+        });
+
+        // Update fullscreen icon when exiting fullscreen
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement) {
+                fullscreenBtn.innerHTML = '<i class="fas fa-expand"></i>';
+            }
+        });
+
+        // Video source selection
+        videoSourceBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const src = btn.getAttribute('data-src');
+                
+                // Update active button
+                videoSourceBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                // Change video source
+                video.src = src;
+                video.load();
+                video.play();
+                playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+            });
+        });
+
+        // Update play/pause button when video ends
+        video.addEventListener('ended', () => {
+            playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+        });
+
+        // Performance Chart (2024)
+        const performanceCtx = document.getElementById('performanceChart').getContext('2d');
+        const performanceChart = new Chart(performanceCtx, {
+            type: 'line',
+            data: {
+                labels: ['Q1 2024', 'Q2 2024', 'Q3 2024', 'Q4 2024'],
+                datasets: [
+                    {
+                        label: 'Evaluation Score (Before Penalty)',
+                        data: [44.69, 55.48, 69.68, 90.78],
+                        borderColor: '#2c5282',
+                        backgroundColor: 'rgba(44, 82, 130, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.3
+                    },
+                    {
+                        label: 'Final Evaluation (After Penalty)',
+                        data: [44.69, 55.48, 61.88, 67.34],
+                        borderColor: '#38a169',
+                        backgroundColor: 'rgba(56, 161, 105, 0.1)',
+                        borderWidth: 3,
+                        borderDash: [5, 5],
+                        fill: false,
+                        tension: 0.3
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: '2024 Quarterly HSE Evaluation Performance',
+                        font: {
+                            size: 16
+                        }
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: 'Evaluation Score (%)'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Ranking Chart (2025)
+        const rankingCtx = document.getElementById('rankingChart').getContext('2d');
+        const rankingChart = new Chart(rankingCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Q1 2025', 'Q2 2025', 'Q3 2025'],
+                datasets: [{
+                    label: 'Evaluation Score (%)',
+                    data: [98.88, 97.48, 98.49],
+                    backgroundColor: ['#38a169', '#2c5282', '#2c5282'],
+                    borderColor: ['#2f855a', '#1a365d', '#1a365d'],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: '2025 HSE Evaluation Performance & Rankings',
+                        font: {
+                            size: 16
+                        }
+                    },
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        min: 95,
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: 'Evaluation Score (%)'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Interactive elements
+        document.querySelectorAll('.quarter-card').forEach(card => {
+            card.addEventListener('click', function() {
+                this.style.transform = 'scale(1.02)';
+                setTimeout(() => {
+                    this.style.transform = 'scale(1)';
+                }, 200);
+            });
+        });
+    </script>
+</body>
+</html>
